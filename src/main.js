@@ -599,12 +599,17 @@ function bindView() {
       $('cancel-tool').hidden = !(anchor || vertices.length || !$('measurement').hidden)
     }
   })
-  canvas.addEventListener('pointercancel', (e) => {
+  const releaseCancelledPointer = (e) => {
+    const wasActive = pointer?.id === e.pointerId || touch.has(e.pointerId)
     touch.delete(e.pointerId)
     if (!touch.size) zoomTouch = false
+    if (!wasActive) return
+    held = false
     cancel()
     status()
-  })
+  }
+  canvas.addEventListener('pointercancel', releaseCancelledPointer)
+  canvas.addEventListener('lostpointercapture', releaseCancelledPointer)
 }
 
 function events() {
